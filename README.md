@@ -17,54 +17,12 @@
 
 **Povidom** (Spacegram) is a microservices social network and real-time messenger project combining:
 
-- **Speed and privacy inspired by Telegram** — low-latency messaging via SignalR WebSockets, session management, and an instant-feedback UI.
-- **Publishing and social interaction inspired by Twitter & Instagram** — create and edit posts, comment, repost, follow profiles, and engage with the community.
+- **Speed and privacy inspired by Telegram** — low-latency messaging via SignalR WebSockets, session management, and an instant-feedback UI
+- **Publishing and social interaction inspired by Twitter & Instagram** — create and edit posts, comment, repost, follow profiles, and engage with the community
 
-## Architecture
+## Integration Status
 
-Povidom uses a split microservice architecture: an **Angular 20** client, a suite of **ASP.NET Core 8** services (`Identification`, `User`, `Post`, `Chats`, `Admin`) plus a **Spring Boot** module, backed by polyglot persistence (**PostgreSQL** + **MongoDB** + **Redis**).
-
-```mermaid
-flowchart LR
-    A[Angular Client :4200]
-
-    subgraph B[C# Backend Services]
-      B1[Identification :8081]
-      B2[User :8083]
-      B3[Post :8085]
-      B4[Chats SignalR :8087]
-      B5[Admin]
-    end
-
-    subgraph C[Storage & Infra]
-      C1[(PostgreSQL)]
-      C2[(MongoDB)]
-      C3[(Redis)]
-    end
-
-    A -->|REST /api/Auth/*| B1
-    A -->|REST /api/GoogleAuthentication/*| B1
-    A -->|REST /api/Fleets/*| B2
-    A -->|REST /api/AccountSettings/*| B2
-    A -->|REST /api/SpacePosts/*| B3
-    A -->|WebSocket /message| B4
-
-    B1 --> C1
-    B1 --> C3
-    B2 --> C1
-    B2 --> C2
-    B3 --> C1
-    B3 --> C2
-    B3 --> C3
-    B4 --> C1
-    B4 --> C2
-    B4 --> C3
-    B5 --> C1
-```
-
-### Integration Status
-
-#### Connected
+### Connected
 - **Auth flow**: `Client` → `api/Auth/registration|login` → `Identification` (`AuthController`)
 - **Google OAuth**: `Client` → `api/GoogleAuthentication/GoogleAuth` → `Identification` (`GoogleAuthenticationController`)
 - **Session check**: `Client` → `api/AccountSettings/SessionsUpdate` → `User` (`AccountSettingsController`)
@@ -72,17 +30,17 @@ flowchart LR
 - **Posts feed & actions**: `Client` → `api/SpacePosts/*` → `Post` (`SpacePostsController`)
 - **Real-time chat**: `Client SignalR` → `https://localhost:8087/message` → `Chats` (`ChatHub`)
 
-#### Known Gaps & In-Progress Items
-- **Google OAuth contract mismatch**: frontend expects JSON `{ url }`, while backend returns `Redirect(...)`.
-- **`GetMessage` initialization**: in `MessagesComponent`, `this.chat.id` can be empty before chat creation/selection completes.
-- **SignalR CORS origin**: `Chats` allows `https://localhost:4200`, while other services use `http://localhost:4200`.
-- **JSON casing mismatches**: client expects camelCase (`id`), while several controllers serialize PascalCase (`ID`, `User`, `Users`, `Post`).
-- **Unwired endpoints**: routes such as `ChangePassword` exist on the backend without client bindings in `Client/src/app/api`.
+### Known Gaps & In-Progress Items
+- **Google OAuth contract mismatch**: frontend expects JSON `{ url }`, while backend returns `Redirect(...)`
+- **`GetMessage` initialization**: in `MessagesComponent`, `this.chat.id` can be empty before chat creation/selection completes
+- **SignalR CORS origin**: `Chats` allows `https://localhost:4200`, while other services use `http://localhost:4200`
+- **JSON casing mismatches**: client expects camelCase (`id`), while several controllers serialize PascalCase (`ID`, `User`, `Users`, `Post`)
+- **Unwired endpoints**: routes such as `ChangePassword` exist on the backend without client bindings in `Client/src/app/api`
 
-#### Connection & Storage Summary
-- Client REST calls use the `/api/...` prefix (routed via `nginx.conf` reverse proxy in local/dev setups).
-- Sessions use cookie credentials (`withCredentials: true`) with server-side resolution (`SessionService`).
-- **PostgreSQL** stores profiles, sessions, and relationships; **MongoDB** stores posts and chat messages; **Redis** tracks sessions and online connections.
+### Connection & Storage Summary
+- Client REST calls use the `/api/...` prefix (routed via `nginx.conf` reverse proxy in local/dev setups)
+- Sessions use cookie credentials (`withCredentials: true`) with server-side resolution (`SessionService`)
+- **PostgreSQL** stores profiles, sessions, and relationships; **MongoDB** stores posts and chat messages; **Redis** tracks sessions and online connections
 
 ## Getting Started
 
@@ -96,7 +54,7 @@ npm start
 
 ### Backend (ASP.NET Core 8)
 
-Add `appsettings.json` and `appsettings.Development.json` to each service under `Server/CSharp/`.
+Add `appsettings.json` and `appsettings.Development.json` to each service under `Server/CSharp/`
 
 <details>
 <summary><strong>Example <code>appsettings.json</code> templates for C# services</strong></summary>
@@ -270,4 +228,4 @@ openssl pkcs12 -export -out keystore.pfx -inkey private.key -in certificate.crt 
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE).
+Licensed under the [Apache License 2.0](LICENSE)
